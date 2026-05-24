@@ -1,7 +1,14 @@
 'use client'
 
 import { useScroll } from './ScrollManager'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+
+const FOREST_EXIT_PROGRESS = 8 / 10
+const CONTACT_REVEAL_DELAY = 1.5
+const CONTACT_FADE_SECONDS = 0.6
+const OVERLAY_PROGRESS_PER_SECOND = 0.085
+const OVERLAY_HOLD_SECONDS = 2
+const OVERLAY_HOLD_POINTS = [3 / 10, 4 / 10]
 
 // ─── PROGRESS RANGES (each section = 1/7 ≈ 0.143 of total scroll) ──────────
 //  0.000 – 0.143  Section 0 — Arrival / hero name
@@ -317,7 +324,7 @@ function Section5() {
     },
     {
       name: 'LinkedIn',
-      url: 'https://linkedin.com/in/iamaaryesh',
+      url: 'https://www.linkedin.com/in/aaryesh-namdeo-29294a1b4/',
       icon: (
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
           <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.779-1.75-1.75s.784-1.75 1.75-1.75 1.75.779 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
@@ -326,7 +333,7 @@ function Section5() {
     },
     {
       name: 'Instagram',
-      url: 'https://instagram.com/iamaaryesh',
+      url: 'https://www.instagram.com/iamaaryesh_n/',
       icon: (
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
@@ -335,7 +342,7 @@ function Section5() {
     },
     {
       name: 'Email',
-      url: 'mailto:aaryesh@example.com',
+      url: 'mailto:aaryesh364@gmail.com',
       icon: (
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
           <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
@@ -385,7 +392,7 @@ function Section5() {
         gap: '24px',
       }}>
         <a
-          href="mailto:aaryesh@example.com"
+          href="mailto:aaryesh364@gmail.com"
           style={{
             padding: '12px 36px',
             border: `1px solid ${hov ? 'rgba(200,168,130,0.7)' : 'rgba(200,168,130,0.5)'}`,
@@ -405,7 +412,7 @@ function Section5() {
           onMouseEnter={() => setHov(true)}
           onMouseLeave={() => setHov(false)}
         >
-          aaryesh@example.com
+          aaryesh364@gmail.com
         </a>
 
         <div style={{
@@ -427,6 +434,11 @@ function Section5() {
 // ─── MAIN OVERLAY ────────────────────────────────────────────────────────────
 export default function Overlay() {
   const { progress } = useScroll()
+  const [contactOpacity, setContactOpacity] = useState(0)
+  const cinematicProgressRef = useRef(0)
+  const forestExitElapsed = useRef(0)
+  const holdTimer = useRef(0)
+  const heldPoints = useRef(new Set<number>())
 
   // --- Intro / Cinematic states ---
   const [loading, setLoading] = useState(true)
@@ -435,6 +447,68 @@ export default function Overlay() {
   const [welcomeFade, setWelcomeFade] = useState(false)
   const [introComplete, setIntroComplete] = useState(false)
   const [percent, setPercent] = useState(0)
+
+  useEffect(() => {
+    let frame = 0
+    let lastTime = performance.now()
+
+    const tick = (time: number) => {
+      const delta = Math.min(0.05, (time - lastTime) / 1000)
+      lastTime = time
+
+      const current = cinematicProgressRef.current
+      const progressDelta = progress - current
+      const direction = Math.sign(progressDelta)
+
+      if (direction < 0) {
+        OVERLAY_HOLD_POINTS.forEach((point) => {
+          if (progress < point - 0.025) {
+            heldPoints.current.delete(point)
+          }
+        })
+      }
+
+      if (holdTimer.current > 0) {
+        holdTimer.current = Math.max(0, holdTimer.current - delta)
+      } else if (Math.abs(progressDelta) > 0.0001) {
+        const maxStep = OVERLAY_PROGRESS_PER_SECOND * delta
+        const clampedStep = Math.max(-maxStep, Math.min(maxStep, progressDelta))
+        const nextProgress = current + clampedStep
+        const holdPoint = direction > 0
+          ? OVERLAY_HOLD_POINTS.find((point) => (
+            !heldPoints.current.has(point) &&
+            current < point &&
+            nextProgress >= point
+          ))
+          : undefined
+
+        cinematicProgressRef.current = holdPoint ?? nextProgress
+
+        if (holdPoint !== undefined) {
+          heldPoints.current.add(holdPoint)
+          holdTimer.current = OVERLAY_HOLD_SECONDS
+        }
+
+      }
+
+      if (cinematicProgressRef.current >= FOREST_EXIT_PROGRESS) {
+        forestExitElapsed.current += delta
+      } else {
+        forestExitElapsed.current = 0
+      }
+
+      const nextContactOpacity = Math.max(
+        0,
+        Math.min(1, (forestExitElapsed.current - CONTACT_REVEAL_DELAY) / CONTACT_FADE_SECONDS)
+      )
+      setContactOpacity(nextContactOpacity)
+
+      frame = requestAnimationFrame(tick)
+    }
+
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [progress])
 
   useEffect(() => {
     // Lock scroll on page load
@@ -530,10 +604,8 @@ export default function Overlay() {
     ? Math.min(1, (progress - 0.57) / 0.025)
     : 0
 
-  // Section 5 — contact (now shown at the forest ending, starting just before it stops)
-  const contactOp = progress >= 0.88
-    ? Math.min(1, (progress - 0.88) / 0.04)
-    : 0
+  // Section 5: contact appears 1.5s after the camera exits the passage window.
+  const contactOp = contactOpacity
 
   // Section 6 — forest ending (0.857–1.0)
   const forestOp  = progress >= 0.857

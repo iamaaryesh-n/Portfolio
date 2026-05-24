@@ -185,6 +185,99 @@ function ForegroundBuildings() {
 // ─── CITY ENTRY ARCHWAY ─────────────────────────────────────────────────────
 // A tall, classic arched gate with side pillars and an upper frame.
 // Sits at z ≈ 22, framing the entry to the city street. Tall enough to fly through.
+// Vintage wall-hung lamps for the city gate pillars.
+function VintageHangingLamp({
+  position,
+  inward = 1,
+}: {
+  position: [number, number, number]
+  inward?: 1 | -1
+}) {
+  const metal = '#07080b'
+  const amber = '#ffc46a'
+  const glass = '#fff1c7'
+
+  return (
+    <group position={position} scale={[1.14, 1.14, 1.14]}>
+      {/* wall plate */}
+      <mesh position={[inward * -0.04, 0, 0]}>
+        <boxGeometry args={[0.12, 1.35, 0.18]} />
+        <meshLambertMaterial color={metal} />
+      </mesh>
+      <mesh position={[inward * 0.03, 0.48, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.09, 0.09, 0.06, 8]} />
+        <meshLambertMaterial color={metal} />
+      </mesh>
+      <mesh position={[inward * 0.03, -0.48, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.09, 0.09, 0.06, 8]} />
+        <meshLambertMaterial color={metal} />
+      </mesh>
+
+      {/* elegant low-poly bracket inspired by vintage iron scrollwork */}
+      <mesh position={[inward * 0.72, 0.36, 0]} rotation={[0, 0, inward * Math.PI / 2.8]}>
+        <cylinderGeometry args={[0.045, 0.055, 1.55, 7]} />
+        <meshLambertMaterial color={metal} />
+      </mesh>
+      <mesh position={[inward * 1.2, 0.15, 0]} rotation={[0, 0, inward * Math.PI / 2]}>
+        <torusGeometry args={[0.34, 0.035, 6, 18, Math.PI * 1.2]} />
+        <meshLambertMaterial color={metal} />
+      </mesh>
+      <mesh position={[inward * 1.55, -0.12, 0]}>
+        <cylinderGeometry args={[0.035, 0.035, 0.45, 6]} />
+        <meshLambertMaterial color={metal} />
+      </mesh>
+
+      {/* hanging lantern body */}
+      <group position={[inward * 1.55, -0.8, 0]}>
+        <mesh position={[0, 0.63, 0]}>
+          <cylinderGeometry args={[0.16, 0.1, 0.16, 8]} />
+          <meshLambertMaterial color={metal} />
+        </mesh>
+        <mesh position={[0, 0.47, 0]}>
+          <coneGeometry args={[0.48, 0.28, 4]} />
+          <meshLambertMaterial color={metal} />
+        </mesh>
+        <mesh position={[0, -0.45, 0]}>
+          <coneGeometry args={[0.34, 0.2, 4]} />
+          <meshLambertMaterial color={metal} />
+        </mesh>
+        <mesh position={[0, 0.04, 0]}>
+          <boxGeometry args={[0.86, 1.0, 0.58]} />
+          <meshLambertMaterial color={metal} transparent opacity={0.32} />
+        </mesh>
+        <mesh position={[0, 0.04, 0.31]}>
+          <planeGeometry args={[0.58, 0.8]} />
+          <meshLambertMaterial color={glass} emissive={amber} emissiveIntensity={2.2} transparent opacity={0.7} />
+        </mesh>
+        <mesh position={[0, 0.04, -0.31]}>
+          <planeGeometry args={[0.58, 0.8]} />
+          <meshLambertMaterial color={glass} emissive={amber} emissiveIntensity={1.7} transparent opacity={0.55} side={THREE.BackSide} />
+        </mesh>
+        <mesh position={[inward * 0.44, 0.04, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <planeGeometry args={[0.5, 0.8]} />
+          <meshLambertMaterial color={glass} emissive={amber} emissiveIntensity={1.8} transparent opacity={0.58} />
+        </mesh>
+        <mesh position={[inward * -0.44, 0.04, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <planeGeometry args={[0.5, 0.8]} />
+          <meshLambertMaterial color={glass} emissive={amber} emissiveIntensity={1.4} transparent opacity={0.45} />
+        </mesh>
+        <mesh position={[0, -0.62, 0]}>
+          <coneGeometry args={[0.08, 0.28, 6]} />
+          <meshLambertMaterial color={metal} />
+        </mesh>
+        <mesh>
+          <sphereGeometry args={[1.25, 12, 8]} />
+          <meshBasicMaterial color={amber} transparent opacity={0.12} depthWrite={false} />
+        </mesh>
+        <mesh rotation={[0, Math.PI / 2, 0]}>
+          <planeGeometry args={[2.4, 2.0]} />
+          <meshBasicMaterial color={amber} transparent opacity={0.09} depthWrite={false} side={THREE.DoubleSide} />
+        </mesh>
+        <pointLight position={[0, 0.05, 0]} intensity={5.5} distance={14} color={amber} decay={2} />
+      </group>
+    </group>
+  )
+}
 function CityGate() {
   const stoneColor = '#24242e'
   const stoneLight = '#2a2a36'
@@ -219,6 +312,10 @@ function CityGate() {
         <sphereGeometry args={[1.0, 8, 8]} />
         <meshLambertMaterial color={stoneColor} />
       </mesh>
+      <VintageHangingLamp
+        position={[-pillarCtrX + pillarW / 2 + 0.08, pillarH * 0.68, -0.45]}
+        inward={1}
+      />
 
       {/* ── Right Pillar ── */}
       <mesh position={[pillarCtrX, pillarH / 2, 0]}>
@@ -239,6 +336,10 @@ function CityGate() {
         <sphereGeometry args={[1.0, 8, 8]} />
         <meshLambertMaterial color={stoneColor} />
       </mesh>
+      <VintageHangingLamp
+        position={[pillarCtrX - pillarW / 2 - 0.08, pillarH * 0.68, -0.45]}
+        inward={-1}
+      />
 
       {/* ── Upper Arch (Torus half) ── */}
       {/* The arch rests on the pillar caps. Center of arch is at y = pillarH + 1.2 */}

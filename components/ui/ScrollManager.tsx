@@ -19,8 +19,8 @@ export default function ScrollManager({ children }: { children: React.ReactNode 
 
   useEffect(() => {
     // Give the page enough scrollable height for 7 cinematic sections.
-    // Increased to 900vh to reduce the speed of the 3D movement per scroll wheel tick.
-    document.body.style.height = '900vh'
+    // A longer span keeps the camera movement measured and cinematic.
+    document.body.style.height = '1100vh'
 
     const handleScroll = () => {
       const scrollY = window.scrollY

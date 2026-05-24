@@ -5,6 +5,13 @@ import { useRef } from 'react'
 import { useScroll } from '@/components/ui/ScrollManager'
 import * as THREE from 'three'
 
+const HOLD_SECONDS = 2
+const MAX_PROGRESS_PER_SECOND = 0.085
+const HOLD_POINTS = [
+  3 / 10, // desk view after entering the room
+  4 / 10, // gallery wall view
+]
+
 // ── World coordinates reference ──────────────────────────────────────────────
 // HeroBuilding group   : [-20, 25, -62]    (height=50, width=13, depth=11)
 // Building occupies:
@@ -52,8 +59,8 @@ const KEYFRAMES = [
   // ── Beat 3 — Inside the room, desk visible ───────────────────────────────
   // Camera has passed through the window and settles inside.
   {
-    position: new THREE.Vector3(-20, 38.0, -60.5),
-    target:   new THREE.Vector3(-20, 37.5, -67),
+    position: new THREE.Vector3(-19.8, 37.4, -60.4),
+    target:   new THREE.Vector3(-18.5, 35.9, -63.7),
   },
 
   // ── Beat 4 — Gallery close-up: all 9 posters ─────────────────────────────
@@ -107,11 +114,48 @@ export default function CameraRig() {
   const { progress } = useScroll()
   const currentPos = useRef(new THREE.Vector3(0, 32, 75))
   const currentTarget = useRef(new THREE.Vector3(0, 5, -50))
+  const cameraProgress = useRef(0)
+  const holdTimer = useRef(0)
+  const heldPoints = useRef(new Set<number>())
   const lastProgress = useRef(0)
 
-  useFrame(() => {
+  useFrame((_, delta) => {
+    const previousCameraProgress = cameraProgress.current
+    const progressDelta = progress - previousCameraProgress
+    const direction = Math.sign(progressDelta)
+
+    if (direction < 0) {
+      HOLD_POINTS.forEach((point) => {
+        if (progress < point - 0.025) {
+          heldPoints.current.delete(point)
+        }
+      })
+    }
+
+    if (holdTimer.current > 0) {
+      holdTimer.current = Math.max(0, holdTimer.current - delta)
+    } else if (Math.abs(progressDelta) > 0.0001) {
+      const maxStep = MAX_PROGRESS_PER_SECOND * delta
+      const nextProgress = previousCameraProgress + THREE.MathUtils.clamp(progressDelta, -maxStep, maxStep)
+      const holdPoint = direction > 0
+        ? HOLD_POINTS.find((point) => (
+          !heldPoints.current.has(point) &&
+          previousCameraProgress < point &&
+          nextProgress >= point
+        ))
+        : undefined
+
+      if (holdPoint !== undefined) {
+        cameraProgress.current = holdPoint
+        heldPoints.current.add(holdPoint)
+        holdTimer.current = HOLD_SECONDS
+      } else {
+        cameraProgress.current = nextProgress
+      }
+    }
+
     const total = KEYFRAMES.length - 1   // 10 segments (11 frames)
-    const scaled = progress * total        // 0 → 10
+    const scaled = cameraProgress.current * total        // 0 → 10
     const indexA = Math.min(Math.floor(scaled), total - 1)
     const indexB = Math.min(indexA + 1, total)
     const t = scaled - indexA
@@ -131,10 +175,10 @@ export default function CameraRig() {
     let lerpSpeed = insideRoom ? 0.04 : 0.055
 
     // Prevent corner-cutting when scrolling backwards through the passage
-    if (lastProgress.current > progress && scaled > 5.0 && scaled < 9.0) {
+    if (lastProgress.current > cameraProgress.current && scaled > 5.0 && scaled < 9.0) {
       lerpSpeed = 0.2 // much tighter follow on the way back to avoid clipping
     }
-    lastProgress.current = progress
+    lastProgress.current = cameraProgress.current
 
     currentPos.current.lerp(targetPos, lerpSpeed)
     currentTarget.current.lerp(targetLook, lerpSpeed)

@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
@@ -225,6 +225,204 @@ function Bookshelf({ position }: { position: [number, number, number] }) {
 }
 
 // ─── DESK SETUP ───────────────────────────────────────────────────────────────
+function MonitorWallpaper({
+  position,
+  rotation = [0, 0, 0],
+  size = [2.1, 1.2],
+}: {
+  position: [number, number, number]
+  rotation?: [number, number, number]
+  size?: [number, number]
+}) {
+  const texture = useMemo(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 512
+    canvas.height = 292
+    const ctx = canvas.getContext('2d')
+
+    if (!ctx) return null
+
+    const sky = ctx.createLinearGradient(0, 0, 0, 190)
+    sky.addColorStop(0, '#4fb3de')
+    sky.addColorStop(0.55, '#8acbe4')
+    sky.addColorStop(1, '#cfdfdc')
+    ctx.fillStyle = sky
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+    ctx.fillStyle = 'rgba(255,255,255,0.18)'
+    ctx.beginPath()
+    ctx.ellipse(80, 95, 58, 32, -0.18, 0, Math.PI * 2)
+    ctx.ellipse(425, 55, 86, 38, 0.05, 0, Math.PI * 2)
+    ctx.fill()
+
+    ctx.fillStyle = '#7fa0aa'
+    ctx.beginPath()
+    ctx.moveTo(0, 180)
+    ctx.lineTo(245, 58)
+    ctx.lineTo(512, 174)
+    ctx.lineTo(512, 230)
+    ctx.lineTo(0, 230)
+    ctx.closePath()
+    ctx.fill()
+
+    ctx.fillStyle = '#f5ead2'
+    ctx.beginPath()
+    ctx.moveTo(138, 152)
+    ctx.lineTo(244, 58)
+    ctx.lineTo(375, 151)
+    ctx.lineTo(306, 128)
+    ctx.lineTo(282, 160)
+    ctx.lineTo(249, 103)
+    ctx.lineTo(214, 161)
+    ctx.lineTo(194, 126)
+    ctx.closePath()
+    ctx.fill()
+
+    ctx.strokeStyle = '#6e8d9c'
+    ctx.lineWidth = 3
+    ;[
+      [[244, 70], [232, 126], [218, 158]],
+      [[258, 88], [292, 134], [322, 155]],
+      [[221, 100], [198, 137], [180, 158]],
+      [[280, 103], [302, 122], [340, 146]],
+    ].forEach((line) => {
+      ctx.beginPath()
+      line.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y))
+      ctx.stroke()
+    })
+
+    const field = ctx.createLinearGradient(0, 190, 0, 292)
+    field.addColorStop(0, '#dfb15a')
+    field.addColorStop(1, '#f0c46a')
+    ctx.fillStyle = field
+    ctx.fillRect(0, 190, 512, 102)
+
+    ctx.strokeStyle = 'rgba(255,225,145,0.55)'
+    ctx.lineWidth = 1
+    for (let i = 0; i < 55; i++) {
+      const x = (i * 37) % 512
+      const y = 208 + ((i * 19) % 70)
+      ctx.beginPath()
+      ctx.moveTo(x, 292)
+      ctx.lineTo(x + ((i % 5) - 2) * 3, y)
+      ctx.stroke()
+    }
+
+    ctx.fillStyle = '#eff2ee'
+    ctx.beginPath()
+    ctx.roundRect(145, 213, 150, 36, 8)
+    ctx.fill()
+    ctx.fillStyle = '#d8dedc'
+    ctx.beginPath()
+    ctx.roundRect(178, 192, 82, 33, 10)
+    ctx.fill()
+    ctx.fillStyle = '#1c2730'
+    ctx.fillRect(187, 199, 60, 18)
+    ctx.fillStyle = '#1c1d22'
+    ctx.beginPath()
+    ctx.arc(170, 249, 14, 0, Math.PI * 2)
+    ctx.arc(271, 249, 14, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#d04436'
+    ctx.beginPath()
+    ctx.arc(153, 232, 6, 0, Math.PI * 2)
+    ctx.arc(176, 232, 6, 0, Math.PI * 2)
+    ctx.fill()
+
+    ctx.fillStyle = '#1c1b20'
+    ctx.beginPath()
+    ctx.arc(302, 185, 10, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#22262c'
+    ctx.fillRect(294, 196, 19, 44)
+    ctx.fillStyle = '#5d86aa'
+    ctx.fillRect(296, 235, 8, 42)
+    ctx.fillRect(306, 235, 9, 42)
+    ctx.strokeStyle = '#121418'
+    ctx.lineWidth = 5
+    ctx.beginPath()
+    ctx.moveTo(296, 205)
+    ctx.lineTo(282, 222)
+    ctx.moveTo(312, 205)
+    ctx.lineTo(328, 222)
+    ctx.stroke()
+
+    const texture = new THREE.CanvasTexture(canvas)
+    texture.colorSpace = THREE.SRGBColorSpace
+    texture.anisotropy = 4
+    texture.needsUpdate = true
+    return texture
+  }, [])
+
+  if (!texture) return null
+
+  return (
+    <mesh position={position} rotation={rotation}>
+      <planeGeometry args={size} />
+      <meshBasicMaterial map={texture} toneMapped={false} />
+    </mesh>
+  )
+}
+
+function CodeScreen({
+  position,
+  rotation = [0, 0, 0],
+  size = [1, 1],
+}: {
+  position: [number, number, number]
+  rotation?: [number, number, number]
+  size?: [number, number]
+}) {
+  const texture = useMemo(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 256
+    canvas.height = 384
+    const ctx = canvas.getContext('2d')
+
+    if (!ctx) return null
+
+    ctx.fillStyle = '#11141a'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.fillStyle = '#1f242d'
+    ctx.fillRect(0, 0, canvas.width, 26)
+    ctx.fillStyle = '#3aa7ff'
+    ctx.fillRect(10, 8, 11, 11)
+    ctx.fillStyle = '#c8d2dc'
+    ctx.font = '10px monospace'
+    ctx.fillText('DevRoom.tsx', 34, 17)
+
+    const colors = ['#7dd3fc', '#c084fc', '#fbbf24', '#86efac', '#fca5a5', '#d1d5db']
+    for (let i = 0; i < 30; i++) {
+      const y = 46 + i * 10
+      const indent = 16 + (i % 5) * 12
+      const w = 42 + ((i * 29) % 116)
+      ctx.fillStyle = colors[i % colors.length]
+      ctx.globalAlpha = i % 7 === 0 ? 0.35 : 0.78
+      ctx.fillRect(indent, y, w, 3)
+      if (i % 3 === 0) {
+        ctx.fillStyle = '#64748b'
+        ctx.fillRect(12, y, 9, 3)
+      }
+    }
+    ctx.globalAlpha = 1
+
+    const texture = new THREE.CanvasTexture(canvas)
+    texture.colorSpace = THREE.SRGBColorSpace
+    texture.anisotropy = 4
+    texture.needsUpdate = true
+    return texture
+  }, [])
+
+  if (!texture) return null
+
+  return (
+    <mesh position={position} rotation={rotation}>
+      <planeGeometry args={size} />
+      <meshBasicMaterial map={texture} toneMapped={false} />
+    </mesh>
+  )
+}
+
 function DeskSetup({ position }: { position: [number, number, number] }) {
   return (
     <group position={position}>
@@ -244,42 +442,53 @@ function DeskSetup({ position }: { position: [number, number, number] }) {
       )}
       {/* Main monitor */}
       <mesh position={[0.5, 0.75, -0.6]}>
-        <boxGeometry args={[2.3, 1.35, 0.07]} />
+        <boxGeometry args={[2.36, 1.42, 0.16]} />
         <meshLambertMaterial color="#0e0e16" />
+      </mesh>
+      <mesh position={[0.5, 0.12, -0.51]}>
+        <boxGeometry args={[2.42, 0.18, 0.08]} />
+        <meshLambertMaterial color="#080910" />
       </mesh>
       {/* Screen */}
-      <mesh position={[0.5, 0.75, -0.56]}>
-        <planeGeometry args={[2.1, 1.2]} />
-        <meshLambertMaterial color="#071428" emissive="#1a3a6a" emissiveIntensity={1.6} />
+      <MonitorWallpaper position={[0.5, 0.78, -0.505]} size={[2.04, 1.08]} />
+      <mesh position={[0.5, 0.78, -0.498]}>
+        <planeGeometry args={[2.04, 1.08]} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={0.08} depthWrite={false} />
       </mesh>
-      {/* Code lines on screen */}
-      {[0.35, 0.15, -0.05, -0.22, -0.35].map((y, i) => (
-        <mesh key={i} position={[0.15 + (i % 2) * 0.28, 0.75 + y, -0.54]}>
-          <planeGeometry args={[0.45 + (i % 3) * 0.3, 0.052]} />
-          <meshLambertMaterial
-            color={['#44ffaa', '#66aaff', '#ffaa44', '#ff6688', '#aaffcc'][i]}
-            emissive={new THREE.Color(['#22cc88', '#4488cc', '#cc8822', '#cc2244', '#44cc88'][i])}
-            emissiveIntensity={1.0}
-          />
-        </mesh>
-      ))}
+      <mesh position={[0.5, 1.38, -0.49]}>
+        <sphereGeometry args={[0.035, 8, 6]} />
+        <meshLambertMaterial color="#050509" />
+      </mesh>
       {/* Monitor stand */}
-      <mesh position={[0.5, 0.1, -0.6]}>
-        <boxGeometry args={[0.45, 0.48, 0.07]} />
+      <mesh position={[0.5, 0.04, -0.61]}>
+        <boxGeometry args={[0.28, 0.34, 0.12]} />
         <meshLambertMaterial color="#0e0e16" />
       </mesh>
-      <mesh position={[0.5, -0.09, -0.55]}>
-        <boxGeometry args={[0.9, 0.05, 0.45]} />
+      <mesh position={[0.5, 0.02, -0.42]} scale={[1.18, 1, 0.52]}>
+        <cylinderGeometry args={[0.42, 0.5, 0.055, 24]} />
+        <meshLambertMaterial color="#0e0e16" />
+      </mesh>
+      <mesh position={[0.5, 0.052, -0.42]} scale={[1.08, 1, 0.46]}>
+        <cylinderGeometry args={[0.38, 0.38, 0.018, 24]} />
+        <meshLambertMaterial color="#252532" />
+      </mesh>
+      <mesh position={[0.5, 0.22, -0.6]}>
+        <boxGeometry args={[0.46, 0.1, 0.1]} />
         <meshLambertMaterial color="#0e0e16" />
       </mesh>
       {/* Side monitor */}
-      <mesh position={[-1.55, 0.62, -0.55]} rotation={[0, 0.32, 0]}>
-        <boxGeometry args={[1.65, 1.02, 0.07]} />
+      <mesh position={[-1.55, 0.83, -0.55]} rotation={[0, 0.32, 0]}>
+        <boxGeometry args={[0.95, 1.64, 0.09]} />
         <meshLambertMaterial color="#0e0e16" />
       </mesh>
-      <mesh position={[-1.55, 0.62, -0.51]} rotation={[0, 0.32, 0]}>
-        <planeGeometry args={[1.5, 0.9]} />
-        <meshLambertMaterial color="#070e1e" emissive="#0d1f3e" emissiveIntensity={0.9} />
+      <CodeScreen position={[-1.55, 0.83, -0.49]} rotation={[0, 0.32, 0]} size={[0.78, 1.42]} />
+      <mesh position={[-1.55, 0.05, -0.52]} rotation={[0, 0.32, 0]}>
+        <boxGeometry args={[0.22, 0.46, 0.06]} />
+        <meshLambertMaterial color="#0e0e16" />
+      </mesh>
+      <mesh position={[-1.55, -0.08, -0.36]} rotation={[0, 0.32, 0]}>
+        <boxGeometry args={[0.7, 0.05, 0.38]} />
+        <meshLambertMaterial color="#0e0e16" />
       </mesh>
       {/* Keyboard */}
       <mesh position={[0.5, 0.07, 0.28]}>
@@ -322,9 +531,9 @@ function DeskSetup({ position }: { position: [number, number, number] }) {
 }
 
 // ─── CHAIR ────────────────────────────────────────────────────────────────────
-function Chair({ position }: { position: [number, number, number] }) {
+function Chair({ position, rotation }: { position: [number, number, number]; rotation?: [number, number, number] }) {
   return (
-    <group position={position}>
+    <group position={position} rotation={rotation ?? [0, 0, 0]}>
       <mesh><boxGeometry args={[1.45, 0.11, 1.45]} /><meshLambertMaterial color="#0d0d18" /></mesh>
       <mesh position={[0, 0.72, -0.62]}><boxGeometry args={[1.45, 1.44, 0.11]} /><meshLambertMaterial color="#0d0d18" /></mesh>
       <mesh position={[0, 1.55, -0.57]}><boxGeometry args={[0.95, 0.48, 0.11]} /><meshLambertMaterial color="#0d0d18" /></mesh>
@@ -559,7 +768,7 @@ export default function DevRoom() {
 
       {/* ── DESK + CHAIR ── */}
       <DeskSetup position={[1.5, -H / 2 + 0.88, -1.7]} />
-      <Chair position={[1.5, -H / 2 + 0.05, 0.5]} />
+      <Chair position={[1.5, -H / 2 + 0.05, 0.5]} rotation={[0, Math.PI, 0]} />
 
       {/* ── BOOKSHELF — right wall, back area ── */}
       <Bookshelf position={[W / 2 - 0.32, -0.25, -3.2]} />
