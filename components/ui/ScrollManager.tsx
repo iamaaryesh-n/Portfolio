@@ -15,20 +15,20 @@ export function useScroll() {
 
 export default function ScrollManager({ children }: { children: React.ReactNode }) {
   const [progress, setProgress] = useState(0)
-  const [section, setSection]   = useState(0)
+  const [section, setSection] = useState(0)
 
   useEffect(() => {
-    // Give the page enough scrollable height for 6 cinematic sections.
-    // 600vh means the user scrolls 5× the viewport height — smooth and unhurried.
-    document.body.style.height = '600vh'
+    // Give the page enough scrollable height for 7 cinematic sections.
+    // Increased to 900vh to reduce the speed of the 3D movement per scroll wheel tick.
+    document.body.style.height = '900vh'
 
     const handleScroll = () => {
-      const scrollY    = window.scrollY
-      const maxScroll  = document.body.scrollHeight - window.innerHeight
-      const p          = maxScroll > 0 ? scrollY / maxScroll : 0
+      const scrollY = window.scrollY
+      const maxScroll = document.body.scrollHeight - window.innerHeight
+      const p = maxScroll > 0 ? scrollY / maxScroll : 0
       setProgress(p)
-      // 6 sections: 0=arrival, 1=who I am, 2=work, 3=desk/room, 4=gallery wall, 5=contact/sky
-      setSection(Math.min(5, Math.floor(p * 6)))
+      // 7 sections: 0=arrival, 1=who I am, 2=work, 3=desk/room, 4=gallery wall, 5=contact/sky, 6=forest
+      setSection(Math.min(6, Math.floor(p * 7)))
     }
 
     window.addEventListener('scroll', handleScroll, { passive: true })

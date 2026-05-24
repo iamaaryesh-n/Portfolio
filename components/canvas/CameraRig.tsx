@@ -8,118 +8,109 @@ import * as THREE from 'three'
 // ── World coordinates reference ──────────────────────────────────────────────
 // HeroBuilding group   : [-20, 25, -62]    (height=50, width=13, depth=11)
 // Building occupies:
-//   x: -26.5 to -13.5
-//   y:  0    to  50
-//   z: -67.5 to -56.5
+//   x: -26.5 to -13.5  |  y: 0 to 50  |  z: -67.5 to -56.5
 //
-// FRONT face (camera enters) : z = -56.5   ← window here, window at world y=38
-// BACK  face (camera exits)  : z = -67.5   ← door here at world x=-24.7 (shifted 1 right)
-// Entry window center : x=-20, y=38, z=-56.5
-// Exit door center    : x=-24.7, y≈36.2, z=-67.5
-// Passage             : x=-24.7, z: -67.5 → -79.0  (length 11.5)
-// Passage far window  : x=-24.7, z=-79.0
+// FRONT face (camera enters) : z = -56.5  ← window center x=-20, y=38
+// BACK  face (camera exits)  : z = -67.5  ← door center  x=-24.7
+// Passage                    : z: -67.5 → -79.0  (window at z=-79.0)
 //
-// 12-beat journey (11 segments):
-//   0 — Street: road center, looking toward building
-//   1 — Moving up road, aligning with window
-//   2 — Close to front face, level with window
-//   3 — Through window, entering room
-//   4 — Settle: full interior view, desk visible
-//   5 — Pivot left toward gallery wall
-//   6 — Gallery close view — all 9 posters
-//   7 — Pulling back from gallery, turning to door
-//   8 — At door threshold (back wall)
-//   9 — Mid-passage
-//  10 — Through passage window
-//  11 — Rising to sky
+// 11-beat journey (10 segments) — compact cinematic pacing:
+//   0 — City wallpaper: road center, gate behind, city framing
+//   1 — City gate pass-through, approaching hero building
+//   2 — Locked onto window, about to enter (merged approach)
+//   3 — Inside room: full interior + desk
+//   4 — Gallery close-up: all posters
+//   5 — Pull back, pivot toward back door
+//   6 — Door threshold — looking into passage
+//   7 — Mid-passage, heading to window
+//   8 — Through passage window, outside
+//   9 — Pan LEFT, forest edge reveals
+//  10 — Final frame: deep into misty forest
 
 const KEYFRAMES = [
-  // ── Beat 0 — Street Canyon Wallpaper (road center x=0, looking straight ahead) ──
+  // ── Beat 0 — High-angle aerial skyline ──────────────────────────────────
+  // Massive establishing shot tilted down, showing full city scale and depth layers.
   {
-    position: new THREE.Vector3(0, 6, 50),
-    target: new THREE.Vector3(0, 6, -50),
+    position: new THREE.Vector3(0, 32, 75),
+    target:   new THREE.Vector3(0, 5, -50),
   },
 
-  // ── Beat 1 — Center of the road near the 2nd building (z = -20) ───────────
+  // ── Beat 1 — Passing city gate, road mid-point ───────────────────────────
+  // Camera moves through the gate overpass, city block opens up.
   {
-    position: new THREE.Vector3(0, 18, -20),
-    target: new THREE.Vector3(0, 18, -120),
+    position: new THREE.Vector3(-4, 16, -8),
+    target:   new THREE.Vector3(-12, 22, -80),
   },
 
-  // ── Beat 2 — Aligned with HeroBuilding, close to front face, at window y ──
+  // ── Beat 2 — Locked on hero building window ──────────────────────────────
+  // Camera aligns with the front window. Clear approach vector.
   {
-    position: new THREE.Vector3(-20, 37.2, -49),
-    target: new THREE.Vector3(-20, 38.0, -57),
+    position: new THREE.Vector3(-20, 37.2, -47),
+    target:   new THREE.Vector3(-20, 38.0, -57),
   },
 
-  // ── Beat 3 — Through window, just inside room (window at z=-56.5) ─────────
-  {
-    position: new THREE.Vector3(-20, 38, -59),
-    target: new THREE.Vector3(-20, 37.5, -66),
-  },
-
-  // ── Beat 4 — Settle: full room interior, desk visible ─────────────────────
+  // ── Beat 3 — Inside the room, desk visible ───────────────────────────────
+  // Camera has passed through the window and settles inside.
   {
     position: new THREE.Vector3(-20, 38.0, -60.5),
-    target: new THREE.Vector3(-20, 37.5, -67),
+    target:   new THREE.Vector3(-20, 37.5, -67),
   },
 
-  // ── Beat 5 — Pivot left: gallery wall (world x=-26.5) comes into view ─────
-  // Gallery world y range: 36.2→39.65. Camera y=39 sees all rows.
-  {
-    position: new THREE.Vector3(-19.5, 39.0, -62),
-    target: new THREE.Vector3(-26.5, 38.5, -62),
-  },
-
-  // ── Beat 6 — Gallery close: 5 units from left wall, all 9 posters ─────────
+  // ── Beat 4 — Gallery close-up: all 9 posters ─────────────────────────────
   {
     position: new THREE.Vector3(-21.0, 38.8, -62),
-    target: new THREE.Vector3(-26.5, 38.2, -62),
+    target:   new THREE.Vector3(-26.5, 38.2, -62),
   },
 
-  // ── Beat 7 — Pull back from gallery, turn toward back wall door ───────────
+  // ── Beat 5 — Pull back, pivot toward back wall door ──────────────────────
   // Door world: x=-24.7, y=36.5, z=-67.5
   {
     position: new THREE.Vector3(-21.0, 37.5, -63.5),
-    target: new THREE.Vector3(-24.7, 36.8, -67.5),
+    target:   new THREE.Vector3(-24.7, 36.8, -67.5),
   },
 
-  // ── Beat 8 — At back wall door threshold ─────────────────────────────────
-  // Camera just inside room, looking through door into passage
+  // ── Beat 6 — At back-wall door threshold, looking into passage ───────────
   {
     position: new THREE.Vector3(-24.7, 36.8, -66.2),
-    target: new THREE.Vector3(-24.7, 36.5, -74.0),
+    target:   new THREE.Vector3(-24.7, 36.5, -74.0),
   },
 
-  // ── Beat 9 — Mid-passage (passage z: -67.5 → -79.0, center -73.25) ───────
-  // Passage center x=-24.7, width=2.4
+  // ── Beat 7 — Mid-passage ──────────────────────────────────────────────────
   {
     position: new THREE.Vector3(-24.7, 36.5, -72.0),
-    target: new THREE.Vector3(-24.7, 36.5, -79.0),
+    target:   new THREE.Vector3(-24.7, 36.5, -79.0),
   },
 
-  // ── Beat 10 — Passing through the window frame (z = -79.0) ───────────────
-  // Camera is centered exactly in the window opening (x=-24.7, y=36.8, z=-81.5)
+  // ── Beat 8 — Through passage window (outside) ────────────────────────────
   {
     position: new THREE.Vector3(-24.7, 36.8, -81.5),
-    target: new THREE.Vector3(-24.7, 36.8, -89.0),
+    target:   new THREE.Vector3(-24.7, 36.8, -89.0),
   },
 
-  // ── Beat 11 — Rising to the sky and turning back to look at the skyline ──
+  // ── Beat 9 — Pan LEFT, forest edge begins to reveal ────────────────────
+  // Camera drifts left, maintaining passage height to overlook the misty forest.
   {
-    position: new THREE.Vector3(-24.7, 54, -98),
-    target: new THREE.Vector3(-20, 72, -82),
+    position: new THREE.Vector3(-48, 36.5, -92),
+    target:   new THREE.Vector3(-80, 35.0, -110),
+  },
+
+  // ── Beat 10 — Final frame: deep into the misty forest ────────────────────
+  // Wide, contemplative shot — maintaining height for a panoramic countryside view.
+  {
+    position: new THREE.Vector3(-68, 36.5, -108),
+    target:   new THREE.Vector3(-110, 34.0, -135),
   },
 ]
 
 export default function CameraRig() {
   const { camera } = useThree()
   const { progress } = useScroll()
-  const currentPos = useRef(new THREE.Vector3(0, 4, 35))
-  const currentTarget = useRef(new THREE.Vector3(-10, 18, -30))
+  const currentPos = useRef(new THREE.Vector3(0, 32, 75))
+  const currentTarget = useRef(new THREE.Vector3(0, 5, -50))
+  const lastProgress = useRef(0)
 
   useFrame(() => {
-    const total = KEYFRAMES.length - 1   // 10
+    const total = KEYFRAMES.length - 1   // 10 segments (11 frames)
     const scaled = progress * total        // 0 → 10
     const indexA = Math.min(Math.floor(scaled), total - 1)
     const indexB = Math.min(indexA + 1, total)
@@ -135,9 +126,15 @@ export default function CameraRig() {
       KEYFRAMES[indexA].target, KEYFRAMES[indexB].target, eased,
     )
 
-    // Tighter follow when inside room (beats 3–8), looser outside/passage
-    const insideRoom = scaled > 2.5 && scaled < 8.0
-    const lerpSpeed = insideRoom ? 0.04 : 0.055
+    // Tighter follow when inside room (beats 2.5–5.5), looser outside/passage
+    const insideRoom = scaled > 2.5 && scaled < 5.5
+    let lerpSpeed = insideRoom ? 0.04 : 0.055
+
+    // Prevent corner-cutting when scrolling backwards through the passage
+    if (lastProgress.current > progress && scaled > 5.0 && scaled < 9.0) {
+      lerpSpeed = 0.2 // much tighter follow on the way back to avoid clipping
+    }
+    lastProgress.current = progress
 
     currentPos.current.lerp(targetPos, lerpSpeed)
     currentTarget.current.lerp(targetLook, lerpSpeed)

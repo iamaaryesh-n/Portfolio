@@ -18,7 +18,7 @@ export default function Rain() {
     const speeds = speedsRef.current
 
     for (let i = 0; i < count; i++) {
-      positions[i * 3]     = (Math.random() - 0.5) * 200  // x — spread wide
+      positions[i * 3] = (Math.random() - 0.5) * 200  // x — spread wide
       positions[i * 3 + 1] = Math.random() * 80           // y — random height
       positions[i * 3 + 2] = (Math.random() - 0.5) * 200  // z — spread deep
       speeds[i] = Math.random() * 0.4 + 0.2               // fall speed

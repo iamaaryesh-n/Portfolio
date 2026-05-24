@@ -111,17 +111,17 @@ function Building({
 // ─── THE STREET BLOCK ─────────────────────────────────────────────────────
 function StreetBlock() {
   const leftBuildings = [
-    { z: 0,    w: 12, h: 22, d: 10, color: '#23232c' },
-    { z: -22,  w: 9,  h: 32, d: 10, color: '#1e1e28' },
-    { z: -42,  w: 14, h: 18, d: 10, color: '#252530' },
-    { z: -82,  w: 12, h: 24, d: 10, color: '#222230' },
+    { z: 0, w: 12, h: 22, d: 10, color: '#23232c' },
+    { z: -22, w: 9, h: 32, d: 10, color: '#1e1e28' },
+    { z: -42, w: 14, h: 18, d: 10, color: '#252530' },
+    { z: -82, w: 12, h: 24, d: 10, color: '#222230' },
   ]
   const rightBuildings = [
-    { z: -5,   w: 10, h: 28, d: 10, color: '#1e2028' },
-    { z: -26,  w: 13, h: 20, d: 10, color: '#24242e' },
-    { z: -46,  w: 9,  h: 35, d: 10, color: '#1d1d26' },
-    { z: -66,  w: 11, h: 22, d: 10, color: '#222228' },
-    { z: -86,  w: 14, h: 30, d: 10, color: '#202028' },
+    { z: -5, w: 10, h: 28, d: 10, color: '#1e2028' },
+    { z: -26, w: 13, h: 20, d: 10, color: '#24242e' },
+    { z: -46, w: 9, h: 35, d: 10, color: '#1d1d26' },
+    { z: -66, w: 11, h: 22, d: 10, color: '#222228' },
+    { z: -86, w: 14, h: 30, d: 10, color: '#202028' },
   ]
 
   return (
@@ -139,6 +139,161 @@ function StreetBlock() {
           width={b.w} height={b.h} depth={b.d} color={b.color}
           windowSides={['left', 'front']}
         />
+      ))}
+    </group>
+  )
+}
+
+// ─── FOREGROUND BUILDINGS (near camera, GTA cinematic crop) ───────────────
+// These sit right beside the viewer on load — large, partially off-screen
+// They make the viewer feel "already inside the city" immediately.
+function ForegroundBuildings() {
+  return (
+    <group>
+      {/* ── LEFT foreground — massive tower, cropped by FOV ── */}
+      <group position={[-28, 35, 38]}>
+        <mesh position={[0, 0, 0]}>
+          <boxGeometry args={[18, 70, 14]} />
+          <meshLambertMaterial color="#1a1a22" />
+        </mesh>
+        {/* roof ledge */}
+        <mesh position={[0, 35.3, 0]}>
+          <boxGeometry args={[18.6, 0.6, 14.6]} />
+          <meshLambertMaterial color="#111118" />
+        </mesh>
+        <BuildingWindows buildingW={18} buildingH={70} buildingD={14} side="right" />
+        <BuildingWindows buildingW={18} buildingH={70} buildingD={14} side="front" />
+      </group>
+
+      {/* ── RIGHT foreground — wide slab, also crops out of view ── */}
+      <group position={[32, 28, 30]}>
+        <mesh position={[0, 0, 0]}>
+          <boxGeometry args={[20, 56, 14]} />
+          <meshLambertMaterial color="#1c1c26" />
+        </mesh>
+        <mesh position={[0, 28.3, 0]}>
+          <boxGeometry args={[20.6, 0.6, 14.6]} />
+          <meshLambertMaterial color="#111118" />
+        </mesh>
+        <BuildingWindows buildingW={20} buildingH={56} buildingD={14} side="left" />
+        <BuildingWindows buildingW={20} buildingH={56} buildingD={14} side="front" />
+      </group>
+    </group>
+  )
+}
+
+// ─── CITY ENTRY ARCHWAY ─────────────────────────────────────────────────────
+// A tall, classic arched gate with side pillars and an upper frame.
+// Sits at z ≈ 22, framing the entry to the city street. Tall enough to fly through.
+function CityGate() {
+  const stoneColor = '#24242e'
+  const stoneLight = '#2a2a36'
+  const stoneDark = '#1a1a22'
+  const gateZ = 22   // world z
+
+  const pillarW = 2.8
+  const pillarD = 3.6
+  const pillarH = 19      // Tall pillars (slightly reduced)
+  const roadHalf = 13.5   // Half-width of road
+
+  const pillarCtrX = roadHalf + pillarW / 2 // 14.9
+
+  return (
+    <group position={[0, 0, gateZ]}>
+      {/* ── Left Pillar ── */}
+      <mesh position={[-pillarCtrX, pillarH / 2, 0]}>
+        <boxGeometry args={[pillarW, pillarH, pillarD]} />
+        <meshLambertMaterial color={stoneColor} />
+      </mesh>
+      {/* Left Pillar Cap */}
+      <mesh position={[-pillarCtrX, pillarH + 0.6, 0]}>
+        <boxGeometry args={[pillarW + 1.2, 1.2, pillarD + 1.2]} />
+        <meshLambertMaterial color={stoneLight} />
+      </mesh>
+      {/* Left Finial (Flame/Drop shape) */}
+      <mesh position={[-pillarCtrX, pillarH + 2.5, 0]}>
+        <coneGeometry args={[1.0, 3.0, 8]} />
+        <meshLambertMaterial color={stoneColor} />
+      </mesh>
+      <mesh position={[-pillarCtrX, pillarH + 1.5, 0]}>
+        <sphereGeometry args={[1.0, 8, 8]} />
+        <meshLambertMaterial color={stoneColor} />
+      </mesh>
+
+      {/* ── Right Pillar ── */}
+      <mesh position={[pillarCtrX, pillarH / 2, 0]}>
+        <boxGeometry args={[pillarW, pillarH, pillarD]} />
+        <meshLambertMaterial color={stoneColor} />
+      </mesh>
+      {/* Right Pillar Cap */}
+      <mesh position={[pillarCtrX, pillarH + 0.6, 0]}>
+        <boxGeometry args={[pillarW + 1.2, 1.2, pillarD + 1.2]} />
+        <meshLambertMaterial color={stoneLight} />
+      </mesh>
+      {/* Right Finial (Flame/Drop shape) */}
+      <mesh position={[pillarCtrX, pillarH + 2.5, 0]}>
+        <coneGeometry args={[1.0, 3.0, 8]} />
+        <meshLambertMaterial color={stoneColor} />
+      </mesh>
+      <mesh position={[pillarCtrX, pillarH + 1.5, 0]}>
+        <sphereGeometry args={[1.0, 8, 8]} />
+        <meshLambertMaterial color={stoneColor} />
+      </mesh>
+
+      {/* ── Upper Arch (Torus half) ── */}
+      {/* The arch rests on the pillar caps. Center of arch is at y = pillarH + 1.2 */}
+      <mesh position={[0, pillarH + 1.2, 0]} rotation={[0, 0, 0]}>
+        <torusGeometry args={[pillarCtrX, 1.5, 8, 24, Math.PI]} />
+        <meshLambertMaterial color={stoneDark} />
+      </mesh>
+
+      {/* ── Arch keystones / blocks (for the classic stone look) ── */}
+      {/* Center keystone */}
+      <mesh position={[0, pillarH + 1.2 + pillarCtrX, 0]}>
+        <boxGeometry args={[2.5, 4.0, 3.5]} />
+        <meshLambertMaterial color={stoneLight} />
+      </mesh>
+      {/* Side blocks */}
+      <mesh position={[-pillarCtrX * 0.707, pillarH + 1.2 + pillarCtrX * 0.707, 0]} rotation={[0, 0, Math.PI / 4]}>
+        <boxGeometry args={[2.0, 3.5, 3.2]} />
+        <meshLambertMaterial color={stoneColor} />
+      </mesh>
+      <mesh position={[pillarCtrX * 0.707, pillarH + 1.2 + pillarCtrX * 0.707, 0]} rotation={[0, 0, -Math.PI / 4]}>
+        <boxGeometry args={[2.0, 3.5, 3.2]} />
+        <meshLambertMaterial color={stoneColor} />
+      </mesh>
+      
+      {/* Inner arch glow to welcome the camera */}
+      <pointLight position={[0, pillarH + 5, 0]} intensity={4} distance={40} color="#88aaff" decay={2} />
+    </group>
+  )
+}
+
+// ─── MIDGROUND DEPTH LAYER ────────────────────────────────────────────────
+// Extra row of buildings between street block and background skyline.
+// These sit behind the hero building and add Z-depth layering.
+function MidgroundBuildings() {
+  const buildings = [
+    { x: -35, z: -105, w: 16, h: 52, d: 12, color: '#141420' },
+    { x: -52, z: -80, w: 18, h: 42, d: 14, color: '#14141e', rightWindows: true }, // New left filler (mid-ground)
+    { x: -10, z: -100, w: 22, h: 28, d: 12, color: '#161622' },
+    { x: 18, z: -98, w: 18, h: 44, d: 12, color: '#181824' },
+    { x: 48, z: -102, w: 24, h: 36, d: 12, color: '#141418' },
+    { x: 68, z: -95, w: 16, h: 60, d: 12, color: '#161620' },
+  ]
+  return (
+    <group>
+      {buildings.map((b, i) => (
+        <group key={i} position={[b.x, b.h / 2, b.z]}>
+          <mesh>
+            <boxGeometry args={[b.w, b.h, b.d]} />
+            <meshLambertMaterial color={b.color} />
+          </mesh>
+          <BuildingWindows buildingW={b.w} buildingH={b.h} buildingD={b.d} side="front" />
+          {(b as any).rightWindows && (
+            <BuildingWindows buildingW={b.w} buildingH={b.h} buildingD={b.d} side="right" />
+          )}
+        </group>
       ))}
     </group>
   )
@@ -227,15 +382,15 @@ function Streetlight({ position, flipArm = false }: {
 
 // ─── TALL HERO BUILDING (camera enters through FRONT face, z = depth/2) ──────
 function HeroBuilding() {
-  const width  = 13
+  const width = 13
   const height = 50
-  const depth  = 11
+  const depth = 11
 
-  const wallColor  = '#272832'
-  const roofColor  = '#22222a'
-  const baseColor  = '#21222b'
+  const wallColor = '#272832'
+  const roofColor = '#22222a'
+  const baseColor = '#21222b'
   const frameColor = '#3a3b48'
-  const doorColor  = '#7a5c30'
+  const doorColor = '#7a5c30'
 
   // ── Coordinate reference ─────────────────────────────────────────────────
   // Building group : [-20, height/2, -62] = [-20, 25, -62]
@@ -253,14 +408,14 @@ function HeroBuilding() {
   //   door top local y = -height/2 + doorH = -25 + 3.5 = -21.5
   //   door ctr local y = -height/2 + doorH/2 = -25 + 1.75 = -23.25
 
-  const oy   = 13    // window centre local Y (= world 38)
-  const ohH  = 2.0   // window half-height → total 4.0
-  const owW  = 2.2   // window half-width  → total 4.4  (medium-sized)
+  const oy = 13    // window centre local Y (= world 38)
+  const ohH = 2.0   // window half-height → total 4.0
+  const owW = 2.2   // window half-width  → total 4.4  (medium-sized)
   const openH = ohH * 2   // 4.0
 
   // Door dimensions (local coords)
-  const doorW    = 1.6
-  const doorH    = 3.5
+  const doorW = 1.6
+  const doorH = 3.5
   const doorCtrX = -width / 2 + doorW / 2 + 1.0  // = -4.7  (shifted 1 unit right)
   const doorBotY = -height / 2               // = -25
   const doorTopY = doorBotY + doorH          // = -21.5
@@ -336,22 +491,22 @@ function HeroBuilding() {
   //
   // This gives us clean geometry without z-fighting.
 
-  const belowWinY  = oy - ohH    // = 11  (bottom of window)
+  const belowWinY = oy - ohH    // = 11  (bottom of window)
   const aboveDoorH = belowWinY - doorTopY  // from door top to window bottom = 11 - (-21.5) = 32.5
   const aboveDoorY = doorTopY + aboveDoorH / 2  // = -21.5 + 16.25 = -5.25
 
   // Right column of bottom section (right of door opening):
-  const rightColW  = width / 2 - (doorCtrX + doorW / 2)   // = 6.5 - (-4.9) = 11.4
-  const rightColX  = (doorCtrX + doorW / 2 + width / 2) / 2  // = (-4.9 + 6.5)/2 = 0.8
+  const rightColW = width / 2 - (doorCtrX + doorW / 2)   // = 6.5 - (-4.9) = 11.4
+  const rightColX = (doorCtrX + doorW / 2 + width / 2) / 2  // = (-4.9 + 6.5)/2 = 0.8
 
   // Side strips around the window (between window edge and side wall)
-  const leftSideW  = width / 2 - owW + (doorCtrX + doorW / 2 - owW < 0 ? 0 : 0)
+  const leftSideW = width / 2 - owW + (doorCtrX + doorW / 2 - owW < 0 ? 0 : 0)
   // window is centered at x=0, left edge at -owW=-2.2, right edge at +owW=+2.2
   // left of window: from -6.5 to -2.2  → width 4.3, centre = -4.35
   // right of window: from +2.2 to +6.5 → width 4.3, centre = +4.35
   const winSideW = width / 2 - owW   // = 6.5 - 2.2 = 4.3
-  const winSideLeftX  = -(owW + winSideW / 2)   // = -2.2 - 2.15 = -4.35
-  const winSideRightX =  (owW + winSideW / 2)   // = +4.35
+  const winSideLeftX = -(owW + winSideW / 2)   // = -2.2 - 2.15 = -4.35
+  const winSideRightX = (owW + winSideW / 2)   // = +4.35
 
   return (
     <group position={[-20, height / 2, -62]}>
@@ -508,7 +663,7 @@ function HeroBuilding() {
         <meshLambertMaterial color="#c0a060" />
       </mesh>
 
-      {/* ── WINDOWS on side faces ────────────────────────────────────────────── */}
+      {/* ── WINDOWS on side faces ──────────────────────────────────────────────── */}
       <BuildingWindows buildingW={width} buildingH={height} buildingD={depth} side="left" />
       <BuildingWindows buildingW={width} buildingH={height} buildingD={depth} side="right" />
 
@@ -551,17 +706,17 @@ function HeroBuilding() {
 function Street() {
   return (
     <>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -50]}>
-        <planeGeometry args={[120, 200]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -15]}>
+        <planeGeometry args={[120, 270]} />
         <meshLambertMaterial color="#111116" />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, -50]}>
-        <planeGeometry args={[24, 200]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, -15]}>
+        <planeGeometry args={[24, 270]} />
         <meshLambertMaterial color="#16161e" />
       </mesh>
       {([-14, 14] as number[]).map((x) => (
-        <mesh key={x} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.02, -50]}>
-          <planeGeometry args={[4, 200]} />
+        <mesh key={x} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.02, -15]}>
+          <planeGeometry args={[4, 270]} />
           <meshLambertMaterial color="#1a1a22" />
         </mesh>
       ))}
@@ -586,12 +741,12 @@ function SceneDressing() {
       <Tree position={[13, 0, -18]} />
       <Tree position={[13, 0, -38]} />
       <Tree position={[13, 0, -60]} />
-      <Car position={[-8, 0.28, -15]}  color="#334466" />
-      <Car position={[-8, 0.28, -30]}  color="#442222" />
-      <Car position={[8,  0.28, -22]}  color="#224422" rotation={Math.PI} />
-      <Car position={[8,  0.28, -48]}  color="#333344" rotation={Math.PI} />
-      <Car position={[-8, 0.28, -58]}  color="#443322" />
-      <Streetlight position={[-12, 0, -8]}  flipArm={false} />
+      <Car position={[-8, 0.28, -15]} color="#334466" />
+      <Car position={[-8, 0.28, -30]} color="#442222" />
+      <Car position={[8, 0.28, -22]} color="#224422" rotation={Math.PI} />
+      <Car position={[8, 0.28, -48]} color="#333344" rotation={Math.PI} />
+      <Car position={[-8, 0.28, -58]} color="#443322" />
+      <Streetlight position={[-12, 0, -8]} flipArm={false} />
       <Streetlight position={[-12, 0, -30]} flipArm={false} />
       <Streetlight position={[-12, 0, -52]} flipArm={false} />
       <Streetlight position={[-12, 0, -74]} flipArm={false} />
@@ -602,42 +757,269 @@ function SceneDressing() {
   )
 }
 
-// ─── BACKGROUND SKYLINE ───────────────────────────────────────────────────
+// ─── ICONIC BACKGROUND TOWERS (Burj & unique skyscraper silhouettes) ─────────
+function IconicBackgroundTowers() {
+  return (
+    <group>
+      {/* ── TOWER 1: The Burj Needle (z = -180, x = -4) ── */}
+      <group position={[-4, 0, -180]}>
+        {/* Tier 1 */}
+        <mesh position={[0, 12.5, 0]}>
+          <cylinderGeometry args={[5, 6, 25, 8]} />
+          <meshLambertMaterial color="#0e0e15" />
+        </mesh>
+        {/* Tier 2 */}
+        <mesh position={[0, 37.5, 0]}>
+          <cylinderGeometry args={[3.8, 4.8, 25, 8]} />
+          <meshLambertMaterial color="#0e0e15" />
+        </mesh>
+        {/* Tier 3 */}
+        <mesh position={[0, 60, 0]}>
+          <cylinderGeometry args={[2.8, 3.5, 20, 8]} />
+          <meshLambertMaterial color="#0d0d14" />
+        </mesh>
+        {/* Tier 4 */}
+        <mesh position={[0, 80, 0]}>
+          <cylinderGeometry args={[1.8, 2.4, 20, 8]} />
+          <meshLambertMaterial color="#0d0d14" />
+        </mesh>
+        {/* Tier 5 */}
+        <mesh position={[0, 95, 0]}>
+          <cylinderGeometry args={[0.8, 1.4, 10, 8]} />
+          <meshLambertMaterial color="#0c0c12" />
+        </mesh>
+        {/* Spire Needle */}
+        <mesh position={[0, 110, 0]}>
+          <cylinderGeometry args={[0.08, 0.6, 20, 6]} />
+          <meshLambertMaterial color="#0b0b10" />
+        </mesh>
+      </group>
+
+      {/* ── TOWER 2: The Modern Obelisk (z = -145, x = 16) ── */}
+      <group position={[16, 0, -145]}>
+        <mesh position={[0, 40, 0]} rotation={[0, Math.PI / 4, 0]}>
+          <coneGeometry args={[5.5, 80, 4]} />
+          <meshLambertMaterial color="#101018" />
+        </mesh>
+        {/* Spire tip */}
+        <mesh position={[0, 82, 0]}>
+          <cylinderGeometry args={[0.08, 0.2, 4, 4]} />
+          <meshLambertMaterial color="#0f0f16" />
+        </mesh>
+      </group>
+
+      {/* ── TOWER 3: Cylinder Dome & Antenna (z = -135, x = -20) ── */}
+      <group position={[-20, 0, -135]}>
+        <mesh position={[0, 37.5, 0]}>
+          <cylinderGeometry args={[3.5, 4.5, 75, 8]} />
+          <meshLambertMaterial color="#11111a" />
+        </mesh>
+        <mesh position={[0, 75, 0]}>
+          <sphereGeometry args={[3.4, 8, 8]} />
+          <meshLambertMaterial color="#101018" />
+        </mesh>
+        <mesh position={[0, 82.5, 0]}>
+          <cylinderGeometry args={[0.08, 0.25, 10, 4]} />
+          <meshLambertMaterial color="#0f0f16" />
+        </mesh>
+      </group>
+
+      {/* ── TOWER 4: The Sloped wedge skyscraper (z = -160, x = 32) ── */}
+      <group position={[32, 0, -160]}>
+        <mesh position={[0, 40, 0]}>
+          <boxGeometry args={[7, 80, 7]} />
+          <meshLambertMaterial color="#0e0e15" />
+        </mesh>
+        {/* Sloped Roof top */}
+        <mesh position={[0, 81.5, 0]} rotation={[0.4, 0, 0]}>
+          <boxGeometry args={[7.1, 4, 7.1]} />
+          <meshLambertMaterial color="#0d0d14" />
+        </mesh>
+        <mesh position={[0, 85, 1.5]}>
+          <cylinderGeometry args={[0.06, 0.12, 6, 4]} />
+          <meshLambertMaterial color="#0d0d14" />
+        </mesh>
+      </group>
+
+      {/* ── TOWER 5: Broad Stepped Plaza (z = -170, x = -38) ── */}
+      <group position={[-38, 0, -170]}>
+        {/* Lower tier */}
+        <mesh position={[0, 27.5, 0]}>
+          <boxGeometry args={[12, 55, 12]} />
+          <meshLambertMaterial color="#0f0f17" />
+        </mesh>
+        {/* Middle tier */}
+        <mesh position={[0, 65, 0]}>
+          <boxGeometry args={[8, 20, 8]} />
+          <meshLambertMaterial color="#0e0e15" />
+        </mesh>
+        {/* Top tier */}
+        <mesh position={[0, 80, 0]}>
+          <boxGeometry args={[5, 10, 5]} />
+          <meshLambertMaterial color="#0d0d14" />
+        </mesh>
+        {/* Twin Antennas */}
+        {[-1.2, 1.2].map((dx, i) => (
+          <mesh key={i} position={[dx, 87.5, 0]}>
+            <cylinderGeometry args={[0.04, 0.08, 5, 4]} />
+            <meshLambertMaterial color="#0c0c12" />
+          </mesh>
+        ))}
+      </group>
+
+      {/* ── GROUNDING BASES FOR RIGHT-SIDE SKYLINE ── */}
+      {/* Subtle terrain / low-contrast city block bases to prevent floating illusion */}
+      <group position={[50, 0, -150]}>
+        <mesh position={[0, 4, 0]}>
+          <boxGeometry args={[140, 8, 80]} />
+          <meshLambertMaterial color="#0b0b10" />
+        </mesh>
+        <mesh position={[-30, 8, 15]}>
+          <boxGeometry args={[60, 6, 40]} />
+          <meshLambertMaterial color="#0c0c12" />
+        </mesh>
+        <mesh position={[20, 12, -10]}>
+          <boxGeometry args={[70, 8, 45]} />
+          <meshLambertMaterial color="#0d0d14" />
+        </mesh>
+        <mesh position={[50, 6, 20]}>
+          <boxGeometry args={[40, 12, 30]} />
+          <meshLambertMaterial color="#0a0a0f" />
+        </mesh>
+      </group>
+    </group>
+  )
+}
+
+// ─── BACKGROUND SKYLINE — 3 depth layers for massive scale illusion ────────
 function BackgroundSkyline() {
   const meshRef = useRef<THREE.InstancedMesh>(null)
-  const { count, matrices, colors } = useMemo(() => {
+  const meshRef2 = useRef<THREE.InstancedMesh>(null)
+  const meshRef3 = useRef<THREE.InstancedMesh>(null)
+
+  // Layer 1 — near-background (z: -110 → -140)  visible, semi-detailed
+  const layer1 = useMemo(() => {
     const temp = new THREE.Object3D()
-    const matrices: THREE.Matrix4[] = []
-    const colors: THREE.Color[] = []
-    for (let i = 0; i < 30; i++) {
-      const h = seededRandom(200 + i * 4) * 50 + 20
-      const w = seededRandom(201 + i * 4) * 14 + 6
-      const x = (seededRandom(202 + i * 4) - 0.5) * 200
-      const z = -105 - seededRandom(203 + i * 4) * 60
-      temp.position.set(x, h / 2, z)
+    const mats: THREE.Matrix4[] = []
+    const cols: THREE.Color[] = []
+    const count = 70
+    for (let i = 0; i < count; i++) {
+      const h = seededRandom(200 + i * 4) * 25 + 20
+      const w = seededRandom(201 + i * 4) * 12 + 8
+      const x = (seededRandom(202 + i * 4) - 0.5) * 240
+      const z = -115 - seededRandom(203 + i * 4) * 30
+
+      // Hide buildings in the forest/countryside area (x < -45)
+      if (x < -45) {
+        temp.position.set(x, -1000, z)
+      } else {
+        temp.position.set(x, h / 2, z)
+      }
+
       temp.scale.set(w, h, 10)
       temp.updateMatrix()
-      matrices.push(temp.matrix.clone())
-      colors.push(new THREE.Color('#111118'))
+      mats.push(temp.matrix.clone())
+      cols.push(new THREE.Color('#111118'))
     }
-    return { count: matrices.length, matrices, colors }
+    return { count, mats, cols }
+  }, [])
+
+  // Layer 2 — mid-background (z: -145 → -200)  fainter
+  const layer2 = useMemo(() => {
+    const temp = new THREE.Object3D()
+    const mats: THREE.Matrix4[] = []
+    const cols: THREE.Color[] = []
+    const count = 60
+    for (let i = 0; i < count; i++) {
+      const h = seededRandom(300 + i * 4) * 35 + 25
+      const w = seededRandom(301 + i * 4) * 18 + 10
+      const x = (seededRandom(302 + i * 4) - 0.5) * 300
+      const z = -150 - seededRandom(303 + i * 4) * 55
+
+      // Hide buildings in the forest/countryside area (x < -45)
+      if (x < -45) {
+        temp.position.set(x, -1000, z)
+      } else {
+        temp.position.set(x, h / 2, z)
+      }
+
+      temp.scale.set(w, h, 12)
+      temp.updateMatrix()
+      mats.push(temp.matrix.clone())
+      cols.push(new THREE.Color('#0d0d15'))
+    }
+    return { count, mats, cols }
+  }, [])
+
+  // Layer 3 — far silhouettes (z: -210 → -280)  almost invisible, pure depth
+  const layer3 = useMemo(() => {
+    const temp = new THREE.Object3D()
+    const mats: THREE.Matrix4[] = []
+    const cols: THREE.Color[] = []
+    const count = 50
+    for (let i = 0; i < count; i++) {
+      const h = seededRandom(400 + i * 4) * 45 + 30
+      const w = seededRandom(401 + i * 4) * 30 + 15
+      const x = (seededRandom(402 + i * 4) - 0.5) * 380
+      const z = -215 - seededRandom(403 + i * 4) * 65
+
+      // Hide buildings in the forest/countryside area (x < -45)
+      if (x < -45) {
+        temp.position.set(x, -1000, z)
+      } else {
+        temp.position.set(x, h / 2, z)
+      }
+
+      temp.scale.set(w, h, 14)
+      temp.updateMatrix()
+      mats.push(temp.matrix.clone())
+      cols.push(new THREE.Color('#090910'))
+    }
+    return { count, mats, cols }
   }, [])
 
   useFrame(() => {
-    if (!meshRef.current) return
-    matrices.forEach((m, i) => {
-      meshRef.current!.setMatrixAt(i, m)
-      meshRef.current!.setColorAt(i, colors[i])
-    })
-    meshRef.current.instanceMatrix.needsUpdate = true
-    if (meshRef.current.instanceColor) meshRef.current.instanceColor.needsUpdate = true
+    if (meshRef.current) {
+      layer1.mats.forEach((m, i) => {
+        meshRef.current!.setMatrixAt(i, m)
+        meshRef.current!.setColorAt(i, layer1.cols[i])
+      })
+      meshRef.current.instanceMatrix.needsUpdate = true
+      if (meshRef.current.instanceColor) meshRef.current.instanceColor.needsUpdate = true
+    }
+    if (meshRef2.current) {
+      layer2.mats.forEach((m, i) => {
+        meshRef2.current!.setMatrixAt(i, m)
+        meshRef2.current!.setColorAt(i, layer2.cols[i])
+      })
+      meshRef2.current.instanceMatrix.needsUpdate = true
+      if (meshRef2.current.instanceColor) meshRef2.current.instanceColor.needsUpdate = true
+    }
+    if (meshRef3.current) {
+      layer3.mats.forEach((m, i) => {
+        meshRef3.current!.setMatrixAt(i, m)
+        meshRef3.current!.setColorAt(i, layer3.cols[i])
+      })
+      meshRef3.current.instanceMatrix.needsUpdate = true
+      if (meshRef3.current.instanceColor) meshRef3.current.instanceColor.needsUpdate = true
+    }
   })
 
   return (
-    <instancedMesh ref={meshRef} args={[undefined, undefined, count]}>
-      <boxGeometry args={[1, 1, 1]} />
-      <meshLambertMaterial />
-    </instancedMesh>
+    <>
+      <instancedMesh ref={meshRef} args={[undefined, undefined, layer1.count]}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshLambertMaterial color="#111118" />
+      </instancedMesh>
+      <instancedMesh ref={meshRef2} args={[undefined, undefined, layer2.count]}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshLambertMaterial color="#0d0d15" />
+      </instancedMesh>
+      <instancedMesh ref={meshRef3} args={[undefined, undefined, layer3.count]}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshLambertMaterial color="#090910" />
+      </instancedMesh>
+    </>
   )
 }
 
@@ -650,25 +1032,25 @@ function BackgroundSkyline() {
 //   Passage goes from z=-67.5 further back toward z=-78 (length 10.5)
 //   Window at the far end (z=-78) opens to sky
 function ExitPassage() {
-  const wallColor  = '#2a2830'
-  const ceilColor  = '#252330'
+  const wallColor = '#2a2830'
+  const ceilColor = '#252330'
   const floorColor = '#1e1c28'
   const frameColor = '#6a5030'
 
   // Door world x center: -20 + (-4.7) = -24.7  (shifted 1 unit right)
   // Passage center shifted to x=-24.7 to align with door
   // Passage x: -24.7 ± 1.2 = -25.9 to -23.5
-  const px   = -24.7     // x center (aligns with door center -24.7)
-  const py   = 37.5      // y center (floor≈34.75, ceil≈38.95)
-  const pz   = -73.25    // passage center z (from -67.5 to -79.0, length 11.5)
-  const pW   = 2.4       // passage width
-  const pH   = 4.2       // passage height
-  const pL   = 11.5      // passage length
+  const px = -24.7     // x center (aligns with door center -24.7)
+  const py = 37.5      // y center (floor≈34.75, ceil≈38.95)
+  const pz = -73.25    // passage center z (from -67.5 to -79.0, length 11.5)
+  const pW = 2.4       // passage width
+  const pH = 4.2       // passage height
+  const pL = 11.5      // passage length
 
   const floorY = py - pH / 2
-  const ceilY  = py + pH / 2
+  const ceilY = py + pH / 2
   const startZ = pz - pL / 2   // = -79.0  (far end, window here)
-  const endZ   = pz + pL / 2   // = -67.0  (joins building back wall)
+  const endZ = pz + pL / 2   // = -67.0  (joins building back wall)
 
   return (
     <group>
@@ -754,7 +1136,325 @@ function ExitPassage() {
       {/* ── Daylight flooding in ── */}
       <pointLight position={[px, py, startZ + 1.5]} intensity={16} distance={16} color="#b8d8ff" decay={1.5} />
       {/* ── Passage ambient overhead ── */}
-      <pointLight position={[px, ceilY - 0.5, pz]}   intensity={5}  distance={8}  color="#ffe8d0" decay={1.8} />
+      <pointLight position={[px, ceilY - 0.5, pz]} intensity={5} distance={8} color="#ffe8d0" decay={1.8} />
+    </group>
+  )
+}
+
+// ─── MISTY FOREST SCENERY (ending — left of passage exit) ───────────────────
+// Camera exits the passage window at z ≈ -81.5, x ≈ -24.7, y ≈ 37.
+// The forest starts at x ≈ -55 and stretches leftward & deep into z −160.
+// Conifers are dark silhouettes; fog planes glow with milky back-light,
+// replicating the reference photo's misty mountain valley aesthetic.
+function MistyForestConifer({
+  position, trunkH = 14, spread = 1.0, dark = 0.5,
+}: {
+  position: [number, number, number]
+  trunkH?: number
+  spread?: number
+  dark?: number
+}) {
+  // vary each tree slightly so the row feels organic
+  const tC = `hsl(220,8%,${Math.round(dark * 7 + 3)}%)`
+  const c1 = `hsl(140,${Math.round(dark * 14 + 4)}%,${Math.round(dark * 6 + 2)}%)`
+  const c2 = `hsl(140,${Math.round(dark * 12 + 3)}%,${Math.round(dark * 5 + 3)}%)`
+  const c3 = `hsl(140,${Math.round(dark * 10 + 2)}%,${Math.round(dark * 4 + 4)}%)`
+  return (
+    <group position={position}>
+      {/* trunk */}
+      <mesh position={[0, trunkH * 0.4, 0]}>
+        <cylinderGeometry args={[0.18 * spread, 0.28 * spread, trunkH * 0.8, 5]} />
+        <meshLambertMaterial color={tC} />
+      </mesh>
+      {/* tier 1 — wide base */}
+      <mesh position={[0, trunkH * 0.65, 0]}>
+        <coneGeometry args={[3.8 * spread, trunkH * 0.55, 6]} />
+        <meshLambertMaterial color={c1} />
+      </mesh>
+      {/* tier 2 */}
+      <mesh position={[0, trunkH * 0.80, 0]}>
+        <coneGeometry args={[2.8 * spread, trunkH * 0.45, 6]} />
+        <meshLambertMaterial color={c2} />
+      </mesh>
+      {/* tier 3 — spire */}
+      <mesh position={[0, trunkH * 0.95, 0]}>
+        <coneGeometry args={[1.4 * spread, trunkH * 0.35, 6]} />
+        <meshLambertMaterial color={c3} />
+      </mesh>
+    </group>
+  )
+}
+
+function MistyForest() {
+  // ─ deterministic tree layout ─
+  const trees = useMemo(() => {
+    const out: Array<{
+      x: number; y: number; z: number
+      h: number; spread: number; dark: number
+    }> = []
+
+    // Safe corridor formula to ensure no trees intersect the camera path.
+    // The camera path goes through:
+    //   - Beat 8: [-24.7, 36.8, -81.5]
+    //   - Beat 9: [-48.0, 30.0, -92.0]
+    //   - Beat 10: [-68.0, 23.0, -108.0]
+    const keepClearOfCamera = (x: number, z: number): number => {
+      let expectedZ = -81.5
+      if (x > -48 && x <= -24.7) {
+        // segment from exit window to Beat 9
+        const pct = (x - (-24.7)) / (-48 - (-24.7))
+        expectedZ = -81.5 + pct * (-92.0 - (-81.5))
+      } else if (x > -68 && x <= -48) {
+        // segment from Beat 9 to Beat 10
+        const pct = (x - (-48)) / (-68 - (-48))
+        expectedZ = -92.0 + pct * (-108.0 - (-92.0))
+      } else if (x <= -68) {
+        // path extension deeper into the countryside forest
+        const pct = (x - (-68)) / 20
+        expectedZ = -108.0 + pct * (-16.0)
+      } else {
+        return z
+      }
+
+      const diff = z - expectedZ
+      const minDistance = 14.0 // safety buffer
+      if (Math.abs(diff) < minDistance) {
+        return diff >= 0 ? expectedZ + minDistance : expectedZ - minDistance
+      }
+      return z
+    }
+
+    // ── Transitional trees close to window exit — framing the immediate countryside transition ──
+    const transX = [-30, -35, -40, -45, -50, -52]
+    const transZ = [-76, -79, -77, -81, -84, -80]
+    transX.forEach((x, i) => {
+      const seed = i * 9 + 42
+      const rawZ = transZ[i]
+      const h = 8 + seededRandom(seed) * 5
+      out.push({
+        x,
+        y: 0,
+        z: keepClearOfCamera(x, rawZ),
+        h,
+        spread: 0.65 + seededRandom(seed + 1) * 0.25,
+        dark: 0.4 + seededRandom(seed + 2) * 0.2,
+      })
+    })
+
+    // Front row  — close to camera path, large + dark (framing boundary on the right)
+    const frontX = [-55, -65, -75, -85, -98, -112, -128, -145, -162]
+    const frontZ = [-85, -88, -92, -89, -95, -98, -100, -103, -107]
+    frontX.forEach((x, i) => {
+      const seed = i * 17 + 3
+      const rawZ = frontZ[i]
+      out.push({
+        x, y: 0, z: keepClearOfCamera(x, rawZ),
+        h: 14 + seededRandom(seed) * 6,
+        spread: 0.85 + seededRandom(seed + 1) * 0.25,
+        dark: 0.3 + seededRandom(seed + 2) * 0.2,
+      })
+    })
+
+    // Mid row — slightly behind, medium size (rich density countryside)
+    const midCount = 24
+    for (let i = 0; i < midCount; i++) {
+      const seed = i * 23 + 50
+      const rx = -58 - seededRandom(seed) * 120
+      const rz = -92 - seededRandom(seed + 1) * 32
+      out.push({
+        x: rx,
+        y: 0,
+        z: keepClearOfCamera(rx, rz),
+        h: 10 + seededRandom(seed + 2) * 8,
+        spread: 0.65 + seededRandom(seed + 3) * 0.35,
+        dark: 0.45 + seededRandom(seed + 4) * 0.25,
+      })
+    }
+
+    // Back row — far, small + very dark silhouettes (depth layers)
+    const backCount = 30
+    for (let i = 0; i < backCount; i++) {
+      const seed = i * 31 + 120
+      const rx = -60 - seededRandom(seed) * 130
+      const rz = -115 - seededRandom(seed + 1) * 40
+      out.push({
+        x: rx,
+        y: 0,
+        z: keepClearOfCamera(rx, rz),
+        h: 8 + seededRandom(seed + 2) * 7,
+        spread: 0.5 + seededRandom(seed + 3) * 0.3,
+        dark: 0.65 + seededRandom(seed + 4) * 0.2,
+      })
+    }
+
+    return out
+  }, [])
+
+  // Ground plane for the forest floor
+  const floorY = 0
+
+  return (
+    <group>
+      {/* ── FOREST FLOOR ── */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-100, floorY, -110]}>
+        <planeGeometry args={[200, 120]} />
+        <meshLambertMaterial color="#0a0d08" />
+      </mesh>
+
+      {/* ── TREES ── */}
+      {trees.map((t, i) => (
+        <MistyForestConifer
+          key={i}
+          position={[t.x, t.y, t.z]}
+          trunkH={t.h}
+          spread={t.spread}
+          dark={t.dark}
+        />
+      ))}
+
+      {/* ── FOG PLANES ──
+            Layered translucent planes lit from behind, mimicking the
+            reference photo’s soft luminous mist between tree layers.
+            Pushed back to prevent clipping with the camera path. */}
+
+      {/* Layer A — near, wide, bright */}
+      <mesh position={[-130, 22, -145]} rotation={[0, Math.PI * 0.05, 0]}>
+        <planeGeometry args={[160, 55]} />
+        <meshLambertMaterial
+          color="#c8d8e8"
+          emissive="#b0c8e0"
+          emissiveIntensity={0.55}
+          transparent
+          opacity={0.13}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* Layer B — mid, shifted left, softer */}
+      <mesh position={[-140, 18, -155]} rotation={[0, Math.PI * 0.04, 0]}>
+        <planeGeometry args={[180, 45]} />
+        <meshLambertMaterial
+          color="#dce8f0"
+          emissive="#c0d8ec"
+          emissiveIntensity={0.45}
+          transparent
+          opacity={0.10}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* Layer C — low ground mist, horizontal */}
+      <mesh position={[-135, 8, -150]} rotation={[-Math.PI * 0.06, 0, 0]}>
+        <planeGeometry args={[200, 60]} />
+        <meshLambertMaterial
+          color="#e0ecf4"
+          emissive="#c8e0f0"
+          emissiveIntensity={0.6}
+          transparent
+          opacity={0.18}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* Layer D — deep valley glow corridor */}
+      <mesh position={[-145, 25, -165]} rotation={[0, Math.PI * 0.08, 0]}>
+        <planeGeometry args={[140, 60]} />
+        <meshLambertMaterial
+          color="#ffffff"
+          emissive="#d8eaf8"
+          emissiveIntensity={0.7}
+          transparent
+          opacity={0.09}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* ── ATMOSPHERIC BACK-LIGHTS ── */}
+      {/* Main fog glow — like diffuse sky behind the ridgeline */}
+      <pointLight position={[-140, 30, -160]} intensity={28} distance={120} color="#c8dff0" decay={1.4} />
+      {/* Secondary fill — spills onto near trees */}
+      <pointLight position={[-100, 20, -130]} intensity={12} distance={80} color="#d0e8f4" decay={1.6} />
+      {/* Deep valley glow */}
+      <pointLight position={[-160, 18, -180]} intensity={18} distance={100} color="#b8d4ec" decay={1.5} />
+    </group>
+  )
+}
+
+// ─── DISTANT MOUNTAIN RANGE ───────────────────────────────────────────────
+// Distant, low-poly mountain ridges placed deep in the background.
+// They mimic massive peak silhouettes and dissolve gracefully into the overcast atmospheric fog.
+function DistantMountain({
+  position, scale, rotation = 0, color = '#12141a'
+}: {
+  position: [number, number, number]
+  scale: [number, number, number]
+  rotation?: number
+  color?: string
+}) {
+  return (
+    <mesh position={position} rotation={[0, rotation, 0]} scale={scale}>
+      <coneGeometry args={[1, 1, 4]} />
+      <meshLambertMaterial color={color} />
+    </mesh>
+  )
+}
+
+function MountainRange() {
+  return (
+    <group>
+      {/* Mountain 1: Far left massive ridge */}
+      <DistantMountain
+        position={[-140, 0, -210]}
+        scale={[200, 78, 45]}
+        rotation={Math.PI * 0.15}
+        color="#0b0d12"
+      />
+      {/* Mountain 2: Far right massive ridge */}
+      <DistantMountain
+        position={[90, 0, -240]}
+        scale={[230, 85, 50]}
+        rotation={-Math.PI * 0.08}
+        color="#0a0c10"
+      />
+      {/* Mountain 3: Mid-left high peak */}
+      <DistantMountain
+        position={[-80, 0, -180]}
+        scale={[130, 62, 35]}
+        rotation={Math.PI * 0.05}
+        color="#0e1016"
+      />
+      {/* Mountain 4: Far background gap filler */}
+      <DistantMountain
+        position={[-210, 0, -250]}
+        scale={[160, 68, 40]}
+        rotation={Math.PI * 0.22}
+        color="#08090d"
+      />
+      {/* Mountain 5: Mid-right ridge */}
+      <DistantMountain
+        position={[30, 0, -190]}
+        scale={[140, 56, 35]}
+        rotation={-Math.PI * 0.12}
+        color="#0d0f15"
+      />
+      {/* Mountain 6: Left-side hill for ending screen */}
+      <DistantMountain
+        position={[-160, 0, -130]}
+        scale={[110, 48, 30]}
+        rotation={Math.PI * 0.1}
+        color="#0f1118"
+      />
+      {/* Mountain 7: Far-left hill for ending screen */}
+      <DistantMountain
+        position={[-195, 0, -150]}
+        scale={[130, 54, 35]}
+        rotation={Math.PI * 0.18}
+        color="#0c0d13"
+      />
     </group>
   )
 }
@@ -766,7 +1466,7 @@ function Lighting() {
       {/* Global ambient — raised so room interior is never pure black */}
       <ambientLight intensity={2.2} color="#d8e0ec" />
       {/* Key light from above-front */}
-      <directionalLight position={[10, 60, 40]}  intensity={1.4} color="#d8e8f0" />
+      <directionalLight position={[10, 60, 40]} intensity={1.4} color="#d8e8f0" />
       {/* Fill from back-left */}
       <directionalLight position={[-30, 20, -60]} intensity={0.7} color="#9aaccc" />
       {/* Street atmosphere */}
@@ -781,7 +1481,7 @@ function Lighting() {
 export default function Scene() {
   return (
     <Canvas
-      camera={{ position: [0, 8, 55], fov: 60 }}
+      camera={{ position: [0, 32, 75], fov: 60 }}
       style={{ width: '100%', height: '100%' }}
       shadows={false}
       gl={{
@@ -800,17 +1500,23 @@ export default function Scene() {
         mieCoefficient={0.06}
         mieDirectionalG={0.8}
       />
-      <fog attach="fog" args={['#99aabb', 60, 160]} />
+      <fog attach="fog" args={['#99aabb', 80, 300]} />
       <color attach="background" args={['#99aabb']} />
 
       <Lighting />
       <Street />
+      <ForegroundBuildings />
+      <CityGate />
       <StreetBlock />
+      <MidgroundBuildings />
       <HeroBuilding />
       <DevRoom />
       <ExitPassage />
       <SceneDressing />
+      <IconicBackgroundTowers />
       <BackgroundSkyline />
+      <MountainRange />
+      <MistyForest />
       <Rain />
       <CameraRig />
     </Canvas>
